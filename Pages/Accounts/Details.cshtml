@@ -1,0 +1,37 @@
+@page
+@model wt_lab5_5razor_vinnik.Pages.Accounts.DetailsModel
+@{
+    ViewData["Title"] = "Информация о счёте";
+}
+
+<div class="container py-4" style="max-width: 720px;">
+    <h1 class="fw-bold mb-4">Информация о счёте</h1>
+
+    <div class="card shadow-sm rounded-4 border-0">
+        <div class="card-body p-4">
+            <h3 class="fw-bold mb-4">@Model.Account!.Owner</h3>
+
+            <p><strong>ID:</strong> @Model.Account.Id</p>
+            <p><strong>Номер счёта:</strong> @Model.Account.AccountNumber</p>
+            <p><strong>Тип счёта:</strong> @Model.Account.AccountType</p>
+            <p><strong>Баланс:</strong> @Model.Account.Balance.ToString("N2") руб.</p>
+            <p>
+                <strong>Статус:</strong>
+                @if (Model.Account.IsActive)
+                {
+                    <span class="badge bg-success">Активен</span>
+                }
+                else
+                {
+                    <span class="badge bg-danger">Неактивен</span>
+                }
+            </p>
+
+            <div class="d-flex gap-2 mt-4">
+                <a asp-page="/Accounts/Edit" asp-route-id="@Model.Account.Id"
+                   class="btn btn-primary">Редактировать</a>
+                <a asp-page="/Accounts/Index" class="btn btn-outline-secondary">Назад</a>
+            </div>
+        </div>
+    </div>
+</div>

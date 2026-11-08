@@ -1,0 +1,66 @@
+@page
+@model wt_lab5_5razor_vinnik.Pages.Accounts.IndexModel
+@{
+    ViewData["Title"] = "Банковские счета";
+}
+
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h1 class="fw-bold mb-1">Банковские счета</h1>
+            <p class="text-muted mb-0">
+                Всего счетов: <span class="badge bg-secondary">@Model.Accounts.Count</span>
+            </p>
+        </div>
+        <a asp-page="/Accounts/Create" class="btn btn-primary">
+            + Добавить счёт
+        </a>
+    </div>
+
+    @if (!Model.Accounts.Any())
+    {
+        <div class="alert alert-info">Пока нет ни одного счёта.</div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var account in Model.Accounts)
+            {
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="card h-100 shadow-sm rounded-4 border-0 hover-card">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <span class="badge bg-primary mb-3 align-self-start">
+                                @account.AccountType
+                            </span>
+
+                            <h5 class="card-title fw-bold">@account.Owner</h5>
+                            <p class="text-muted mb-2">
+                                Номер счёта: @account.AccountNumber
+                            </p>
+
+                            <h3 class="text-primary fw-bold mt-2 mb-3">
+                                @account.Balance.ToString("N2") руб.
+                            </h3>
+
+                            @if (account.IsActive)
+                            {
+                                <span class="badge bg-success mb-3 align-self-start">Активен</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger mb-3 align-self-start">Неактивен</span>
+                            }
+
+                            <div class="mt-auto d-flex gap-2">
+                                <a asp-page="/Accounts/Details" asp-route-id="@account.Id"
+                                   class="btn btn-outline-primary w-50">Подробнее</a>
+                                <a asp-page="/Accounts/Edit" asp-route-id="@account.Id"
+                                   class="btn btn-primary w-50">Изменить</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
