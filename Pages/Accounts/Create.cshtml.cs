@@ -7,23 +7,27 @@ namespace wt_lab5_5razor_vinnik.Pages.Accounts;
 
 public class CreateModel : PageModel
 {
+    private readonly AppDbContext _context;
+
+    public CreateModel(AppDbContext context)
+    {
+        _context = context;
+    }
+
     [BindProperty]
     public Account Account { get; set; } = new();
 
     public void OnGet() { }
 
-    public IActionResult OnPost()
+    public async Task<IActionResult> OnPostAsync()
     {
         if (!ModelState.IsValid)
         {
             return Page();
         }
 
-        Account.Id = AccountStore.Accounts.Any()
-            ? AccountStore.Accounts.Max(a => a.Id) + 1
-            : 1;
-
-        AccountStore.Accounts.Add(Account);
+        _context.Accounts.Add(Account);
+        await _context.SaveChangesAsync();
 
         return RedirectToPage("./Index");
     }

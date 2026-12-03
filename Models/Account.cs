@@ -21,4 +21,5 @@ public class Account
     public string AccountType { get; set; } = string.Empty;
 
     public bool IsActive { get; set; }
+    public string Description { get; set; } = string.Empty;
 }

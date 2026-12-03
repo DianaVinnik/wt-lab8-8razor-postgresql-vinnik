@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 using wt_lab5_5razor_vinnik.Data;
 using wt_lab5_5razor_vinnik.Models;
 
@@ -7,39 +8,50 @@ namespace wt_lab5_5razor_vinnik.Pages.Accounts;
 
 public class EditModel : PageModel
 {
+    private readonly AppDbContext _context;
+
+    public EditModel(AppDbContext context)
+    {
+        _context = context;
+    }
+
     [BindProperty]
     public Account Account { get; set; } = new();
 
-    public IActionResult OnGet(int id)
+    public async Task<IActionResult> OnGetAsync(int? id)
     {
-        var acc = AccountStore.Accounts.FirstOrDefault(a => a.Id == id);
-        if (acc == null)
-        {
-            return NotFound();
-        }
-        Account = acc;
+        if (id == null) return NotFound();
+
+        Account = await _context.Accounts.FirstOrDefaultAsync(m => m.Id == id);
+        if (Account == null) return NotFound();
+
         return Page();
     }
 
-    public IActionResult OnPost()
+    public async Task<IActionResult> OnPostAsync()
     {
         if (!ModelState.IsValid)
         {
             return Page();
         }
 
-        var acc = AccountStore.Accounts.FirstOrDefault(a => a.Id == Account.Id);
-        if (acc == null)
+        _context.Attach(Account).State = EntityState.Modified;
+
+        try
         {
-            return NotFound();
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!AccountExists(Account.Id)) return NotFound();
+            else throw;
         }
 
-        acc.Owner = Account.Owner;
-        acc.AccountNumber = Account.AccountNumber;
-        acc.Balance = Account.Balance;
-        acc.AccountType = Account.AccountType;
-        acc.IsActive = Account.IsActive;
-
         return RedirectToPage("./Index");
+    }
+
+    private bool AccountExists(int id)
+    {
+        return _context.Accounts.Any(e => e.Id == id);
     }
 }
